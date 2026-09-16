@@ -4,7 +4,7 @@ import EventKit
 
 struct ContentView: View {
     @State private var manager = CalendarManager()
-    @State private var sync = SyncManager()
+    private let sync = SyncManager.shared
     @State private var settings = AppSettings()
     @State private var taskText = ""
     @State private var startTime = Date()

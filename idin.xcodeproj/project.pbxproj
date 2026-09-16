@@ -38,13 +38,23 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
-		0F33BCCF30398D8900D2C9C1 /* işwidget iOS.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "işwidget iOS.app"; sourceTree = BUILT_PRODUCTS_DIR; };
+		0F33BCCF30398D8900D2C9C1 /* işwidget iOS.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; name = "işwidget iOS.app"; path = IDIN.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		0F33BCDB30398D8A00D2C9C1 /* işwidget iOSTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = "işwidget iOSTests.xctest"; sourceTree = BUILT_PRODUCTS_DIR; };
 		0F33BCE530398D8A00D2C9C1 /* işwidget iOSUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = "işwidget iOSUITests.xctest"; sourceTree = BUILT_PRODUCTS_DIR; };
-		0FB15D8430388813004D1D98 /* işwidget.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "işwidget.app"; sourceTree = BUILT_PRODUCTS_DIR; };
+		0FB15D8430388813004D1D98 /* işwidget.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; name = "işwidget.app"; path = IDIN.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		0FB15D9130388814004D1D98 /* işwidgetTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = "işwidgetTests.xctest"; sourceTree = BUILT_PRODUCTS_DIR; };
 		0FB15D9B30388814004D1D98 /* işwidgetUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = "işwidgetUITests.xctest"; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
+
+/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		0FFB1D37305AFFB9008E9A86 /* Exceptions for "işwidget" folder in "işwidget iOS" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				SyncManager.swift,
+			);
+			target = 0F33BCCE30398D8900D2C9C1 /* işwidget iOS */;
+		};
+/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		0F33BCD030398D8900D2C9C1 /* işwidget iOS */ = {
@@ -64,6 +74,9 @@
 		};
 		0FB15D8630388813004D1D98 /* işwidget */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				0FFB1D37305AFFB9008E9A86 /* Exceptions for "işwidget" folder in "işwidget iOS" target */,
+			);
 			path = "işwidget";
 			sourceTree = "<group>";
 		};

@@ -3,7 +3,7 @@ import EventKit
 
 struct ContentView: View {
     @State private var manager = CalendarManager()
-    @State private var sync = SyncManager()
+    private let sync = SyncManager.shared // Singleton kullan
     @State private var taskText = ""
     @State private var isSaved = false
     @State private var showSettings = false
