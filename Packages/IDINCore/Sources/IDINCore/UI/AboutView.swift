@@ -26,27 +26,27 @@ public struct AboutView: View {
     private var highlights: [LocalizedStringResource] {
         [
             LocalizedStringResource(
-                "Start on one device, finish on another — the running task follows you.",
+                "A cleaner, solid look for the Mac widget, with quotes that are easier to read.",
                 bundle: .atURL(Bundle.module.bundleURL)
             ),
             LocalizedStringResource(
-                "Finished sessions land in the calendar they were started with.",
+                "A green Start and a red Done, easy to tell apart at a glance.",
                 bundle: .atURL(Bundle.module.bundleURL)
             ),
             LocalizedStringResource(
-                "A live timer in the Dynamic Island and on the Lock Screen, with a Done button.",
+                "A session finished on your other device now lands in the calendar it was started with.",
                 bundle: .atURL(Bundle.module.bundleURL)
             ),
             LocalizedStringResource(
-                "On the Mac, the timer lives in the menu bar and the window tucks away when you minimize it.",
+                "Long-session reminders arrive reliably and follow setting changes mid-session.",
                 bundle: .atURL(Bundle.module.bundleURL)
             ),
             LocalizedStringResource(
-                "A reminder asks whether to keep going once a session runs long.",
+                "Finishing from a notification also closes the Live Activity.",
                 bundle: .atURL(Bundle.module.bundleURL)
             ),
             LocalizedStringResource(
-                "Turkish and English, following your device language.",
+                "Tapping Done twice no longer creates a duplicate calendar event.",
                 bundle: .atURL(Bundle.module.bundleURL)
             )
         ]

@@ -1,26 +1,6 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
-    "— %@" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "— %@"
-          }
-        }
-      }
-    },
-    "“%@”" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "“%@”"
-          }
-        }
-      }
-    },
     "%@, %@" : {
       "localizations" : {
         "en" : {
@@ -37,33 +17,32 @@
         }
       }
     },
-    "A calendar write that fails no longer loses the session." : {
-      "extractionState" : "stale",
+    "A cleaner, solid look for the Mac widget, with quotes that are easier to read." : {
       "localizations" : {
         "tr" : {
           "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Takvime yazma başarısız olsa bile oturum artık kaybolmuyor."
+            "state" : "translated",
+            "value" : "Mac widget'ı için daha sade, düz bir görünüm ve daha kolay okunan alıntılar."
           }
         }
       }
     },
-    "A live timer in the Dynamic Island and on the Lock Screen, with a Done button." : {
+    "A green Start and a red Done, easy to tell apart at a glance." : {
       "localizations" : {
         "tr" : {
           "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Dinamik Ada'da ve kilit ekranında canlı kronometre, üstelik Bitir düğmesiyle."
+            "state" : "translated",
+            "value" : "Yeşil Başlat ve kırmızı Bitir; tek bakışta ayırt edilir."
           }
         }
       }
     },
-    "A reminder asks whether to keep going once a session runs long." : {
+    "A session finished on your other device now lands in the calendar it was started with." : {
       "localizations" : {
         "tr" : {
           "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Bir oturum uzadığında hatırlatıcı devam etmek isteyip istemediğini sorar."
+            "state" : "translated",
+            "value" : "Diğer cihazında bitirdiğin oturum artık başlatıldığı takvime kaydediliyor."
           }
         }
       }
@@ -74,6 +53,16 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "Hakkında"
+          }
+        }
+      }
+    },
+    "Click to reuse · Option-click to start" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Yeniden kullanmak için tıkla · Başlatmak için Option tuşuna basarak tıkla"
           }
         }
       }
@@ -98,12 +87,22 @@
         }
       }
     },
-    "Finished sessions land in the calendar they were started with." : {
+    "Fills the field with the last task" : {
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "machine_translated",
-            "value" : "Bitirilen oturumlar, başlatıldıkları takvime yazılır."
+            "value" : "Alanı son işle doldurur"
+          }
+        }
+      }
+    },
+    "Finishing from a notification also closes the Live Activity." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bildirimden bitirmek artık Live Activity'yi de kapatıyor."
           }
         }
       }
@@ -148,13 +147,12 @@
         }
       }
     },
-    "Light, dark or system appearance on both platforms." : {
-      "extractionState" : "stale",
+    "Long-session reminders arrive reliably and follow setting changes mid-session." : {
       "localizations" : {
         "tr" : {
           "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "İki platformda da açık, koyu veya sistem görünümü."
+            "state" : "translated",
+            "value" : "Uzun oturum hatırlatıcıları artık güvenilir şekilde geliyor ve oturum sırasındaki ayar değişikliklerine uyuyor."
           }
         }
       }
@@ -175,16 +173,6 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "Planladığın değil, yaptığın."
-          }
-        }
-      }
-    },
-    "On the Mac, the timer lives in the menu bar and the window tucks away when you minimize it." : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Mac'te kronometre menü çubuğunda durur; pencereyi küçültünce oraya çekilir."
           }
         }
       }
@@ -239,16 +227,6 @@
         }
       }
     },
-    "Start on one device, finish on another — the running task follows you." : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Bir aygıtta başlat, diğerinde bitir — çalışan iş seninle birlikte gelir."
-          }
-        }
-      }
-    },
     "Started at %@" : {
       "localizations" : {
         "tr" : {
@@ -269,12 +247,12 @@
         }
       }
     },
-    "Turkish and English, following your device language." : {
+    "Tapping Done twice no longer creates a duplicate calendar event." : {
       "localizations" : {
         "tr" : {
           "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Cihazının diline göre Türkçe veya İngilizce."
+            "state" : "translated",
+            "value" : "Bitir'e iki kez dokunmak artık çift takvim kaydı oluşturmuyor."
           }
         }
       }
@@ -317,6 +295,26 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "“%2$@” işinde %1$@ geçtin. Devam mı, yoksa şimdi takvime kaydetmek mi?"
+          }
+        }
+      }
+    },
+    "— %@" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "— %@"
+          }
+        }
+      }
+    },
+    "“%@”" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "“%@”"
           }
         }
       }

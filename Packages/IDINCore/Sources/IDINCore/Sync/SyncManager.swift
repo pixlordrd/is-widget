@@ -47,11 +47,16 @@ public final class SyncManager {
     // MARK: Mutations
 
     /// Starts tracking a task and publishes it to the user's other devices.
-    public func start(_ text: String, calendarID: String) {
-        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+    public func start(_ text: String, calendarID: String, calendarTitle: String? = nil) {
+        let trimmed = RunningTask.normalizedTitle(text)
         guard !trimmed.isEmpty else { return }
 
-        let task = RunningTask(text: trimmed, startTime: Date(), calendarIdentifier: calendarID)
+        let task = RunningTask(
+            text: trimmed,
+            startTime: Date(),
+            calendarIdentifier: calendarID,
+            calendarTitle: calendarTitle
+        )
         guard let data = try? JSONEncoder().encode(task) else { return }
 
         store.set(data, forKey: Key.runningTask)
@@ -97,8 +102,15 @@ public final class SyncManager {
         }
     }
 
-    private func handleExternalChange() {
+    /// Pulls the latest iCloud state. Call whenever the app comes to the foreground:
+    /// change notifications are not delivered while an app is suspended, so a task
+    /// started or finished on the other device must be picked up here.
+    public func refresh() {
         store.synchronize()
         loadTask()
+    }
+
+    private func handleExternalChange() {
+        refresh()
     }
 }

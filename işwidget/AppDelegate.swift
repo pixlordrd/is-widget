@@ -17,7 +17,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
             object: nil
         )
 
+        // Log out, restart and shut down must never stall on our quit alert. Quitting
+        // leaves a running task in iCloud, so it keeps going on the iPhone.
+        NSWorkspace.shared.notificationCenter.addObserver(
+            self,
+            selector: #selector(systemWillPowerOff(_:)),
+            name: NSWorkspace.willPowerOffNotification,
+            object: nil
+        )
+
         menuBar.onToggleWindow = { [weak self] in self?.toggleWidgetWindow() }
+        menuBar.onShowWindow = { [weak self] in self?.showWidgetWindow() }
         menuBar.install()
     }
 
@@ -38,8 +48,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     private func toggleWidgetWindow() {
         guard let window = widgetWindow else { return }
 
-        if window.isVisible, !window.isMiniaturized {
-            window.orderOut(nil)
+        // Floating on top → send it behind; behind or hidden → bring it back up.
+        if window.isVisible, window.level == .floating {
+            window.sendWidgetBehind()
         } else {
             showWidgetWindow()
         }
@@ -47,9 +58,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
 
     private func showWidgetWindow() {
         guard let window = widgetWindow else { return }
-        NSApp.activate()
-        window.deminiaturize(nil)
-        window.makeKeyAndOrderFront(nil)
+        if window.isMiniaturized { window.deminiaturize(nil) }
+        window.bringWidgetToFront()
     }
 
     // MARK: Window delegate
@@ -61,6 +71,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
               !(window is NSPanel),
               window.identifier == NSWindow.widgetIdentifier else { return }
         window.delegate = self
+        // Clicking the widget while it sits behind other windows means you want it
+        // again, so it floats back on top.
+        if window.level != .floating { window.level = .floating }
     }
 
     /// Closing the widget window always asks first — the red dot is easy to hit by
@@ -79,17 +92,21 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         return false
     }
 
-    /// Minimizing parks IDIN in the menu bar rather than the Dock — for a window that
-    /// floats over everything, the menu bar is where you look for it.
+    /// ⌘M bypasses the rerouted minimize button, so catch it here and do the same:
+    /// behind the other windows rather than in the Dock.
     func windowDidMiniaturize(_ notification: Notification) {
         guard let window = notification.object as? NSWindow,
               window.identifier == NSWindow.widgetIdentifier else { return }
 
         window.deminiaturize(nil)
-        window.orderOut(nil)
+        window.sendWidgetBehind()
     }
 
     // MARK: Termination
+
+    @objc private func systemWillPowerOff(_ notification: Notification) {
+        quitConfirmed = true
+    }
 
     /// ⌘Q asks too, whether or not a task is running.
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {

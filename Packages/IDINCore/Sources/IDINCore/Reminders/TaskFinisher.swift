@@ -20,7 +20,8 @@ public enum TaskFinisher {
             title: task.text,
             start: task.startTime,
             end: end,
-            calendarID: calendarID
+            calendarID: calendarID,
+            calendarTitle: task.calendarTitle
         )
 
         sync.finish()

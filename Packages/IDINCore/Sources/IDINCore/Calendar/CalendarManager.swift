@@ -31,13 +31,33 @@ public final class CalendarManager {
         }
     }
 
-    public func calendar(id: String) -> EKCalendar? {
-        calendars.first { $0.calendarIdentifier == id } ?? store.defaultCalendarForNewEvents
+    /// Resolves a calendar by identifier, then by title, then the system default.
+    ///
+    /// The title step matters for cross-device sync: calendar identifiers are local to
+    /// each device, so a task started on the iPhone and finished on the Mac would
+    /// otherwise land in the Mac's default calendar instead of the one chosen.
+    public func calendar(id: String, title: String? = nil) -> EKCalendar? {
+        if let byID = calendars.first(where: { $0.calendarIdentifier == id }) {
+            return byID
+        }
+        if let title, !title.isEmpty,
+           let byTitle = calendars.first(where: { $0.title == title }) {
+            return byTitle
+        }
+        return store.defaultCalendarForNewEvents
     }
 
     /// Writes a finished task into the calendar it was started with.
-    public func createEvent(title: String, start: Date, end: Date, calendarID: String) throws {
-        guard let calendar = calendar(id: calendarID) else { throw CalendarError.noWritableCalendar }
+    public func createEvent(
+        title: String,
+        start: Date,
+        end: Date,
+        calendarID: String,
+        calendarTitle: String? = nil
+    ) throws {
+        guard let calendar = calendar(id: calendarID, title: calendarTitle) else {
+            throw CalendarError.noWritableCalendar
+        }
 
         let event = EKEvent(eventStore: store)
         event.title = title

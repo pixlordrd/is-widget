@@ -23,6 +23,8 @@ public struct FinishTaskIntent: LiveActivityIntent {
             try TaskFinisher.finishRunningTask(using: manager, fallbackCalendarID: fallbackCalendarID)
         }
 
+        // The pending "Still on it?" notification belongs to the session that just ended.
+        ReminderNotifications.cancel()
         await LiveActivityController.end()
         return .result()
     }

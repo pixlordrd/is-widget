@@ -37,9 +37,35 @@ extension NSWindow {
         titleVisibility = .hidden
         styleMask.insert(.fullSizeContentView)
         styleMask.remove(.resizable)
-        // Minimize stays available — it parks the widget in the menu bar.
+        // Minimize stays available, but instead of the Dock it sends the widget behind
+        // the other windows — the menu bar timer and the reminder keep it in mind.
         styleMask.insert(.miniaturizable)
-        standardWindowButton(.miniaturizeButton)?.isHidden = false
+        // Solid, opaque window: the system draws the rounded corners and shadow, and
+        // the SwiftUI panel paints the same colour on top, so nothing shows through.
+        isOpaque = true
+        backgroundColor = .windowBackgroundColor
+        hasShadow = true
+        if let minimize = standardWindowButton(.miniaturizeButton) {
+            minimize.isHidden = false
+            // Skip the Dock genie entirely; go straight behind.
+            minimize.target = self
+            minimize.action = #selector(sendWidgetBehind)
+        }
         standardWindowButton(.zoomButton)?.isHidden = true
+    }
+
+    /// Drops out of the floating level and behind every other window, handing focus
+    /// back to whatever app was in use.
+    @objc func sendWidgetBehind() {
+        level = .normal
+        orderBack(nil)
+        NSApp.deactivate()
+    }
+
+    /// Back on top of everything, as when the widget is called up again.
+    func bringWidgetToFront() {
+        level = .floating
+        NSApp.activate()
+        makeKeyAndOrderFront(nil)
     }
 }

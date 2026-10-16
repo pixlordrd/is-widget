@@ -11,16 +11,6 @@
         }
       }
     },
-    "·" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "·"
-          }
-        }
-      }
-    },
     "“%@” is still running — quitting now will not write this session to your calendar." : {
       "localizations" : {
         "tr" : {

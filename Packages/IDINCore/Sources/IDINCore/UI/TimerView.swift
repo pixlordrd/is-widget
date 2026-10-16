@@ -93,9 +93,9 @@ public struct TimerView: View {
                 }
                 .font(.headline)
                 .frame(maxWidth: .infinity)
-                .padding(.vertical, compact ? 2 : 14)
+                .padding(.vertical, compact ? 4 : 14)
             }
-            .buttonStyle(.borderedProminent)
+            .prominentAction(useGlass: compact)
             .tint(.red)
             .keyboardShortcut(.return, modifiers: .command)
             .accessibilityLabel(
@@ -114,12 +114,14 @@ struct PulsingDot: View {
         Circle()
             .fill(.red)
             .frame(width: diameter, height: diameter)
-            .opacity(isPulsing ? 0.2 : 1.0)
-            .onAppear {
-                withAnimation(.easeInOut(duration: 0.7).repeatForever(autoreverses: true)) {
-                    isPulsing = true
-                }
+            // The repeating animation is scoped to the opacity alone. Starting it with
+            // `withAnimation` in `onAppear` put every other change in that transaction —
+            // including the Mac widget window resizing as Done swapped the content —
+            // on a repeat-forever animation, which spun the layout until AppKit gave up.
+            .animation(.easeInOut(duration: 0.7).repeatForever(autoreverses: true)) {
+                $0.opacity(isPulsing ? 0.2 : 1.0)
             }
+            .onAppear { isPulsing = true }
             .accessibilityHidden(true)
     }
 }

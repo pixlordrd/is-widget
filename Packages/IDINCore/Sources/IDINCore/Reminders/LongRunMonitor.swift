@@ -54,7 +54,13 @@ public final class LongRunMonitor {
     public func keepGoing() {
         guard let task = overdueTask else { return }
         overdueTask = nil
-        snoozeCount += 1
+        // Advance to the first deadline still ahead of us. Without this, a session
+        // reopened long after its threshold (e.g. 3 h into a 1 h reminder) would
+        // re-fire immediately on every "Keep Going" until the count caught up.
+        let now = Date()
+        repeat {
+            snoozeCount += 1
+        } while deadline(for: task) <= now
         arm(for: task)
     }
 

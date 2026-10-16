@@ -15,35 +15,42 @@ struct ContentView: View {
     @State private var monitor = LongRunMonitor()
     /// Chosen once per launch, then re-rolled whenever a new session starts.
     @State private var quote = QuoteLibrary.random()
+    /// Height of the (hidden) title bar the header is drawn into.
+    @State private var titlebarInset: CGFloat = 0
     @AppStorage("selectedCalendarID") private var selectedCalendarID = ""
 
     private let sync = SyncManager.shared
+    private let reminders = ReminderPreferences.shared
 
     var body: some View {
         VStack(spacing: 0) {
             header
+                .background(settings.headerColor)
             Divider()
-
-            Group {
-                if calendarManager.accessDenied {
-                    accessDeniedView
-                } else if calendarManager.calendars.isEmpty {
-                    ProgressView("Loading calendars…").padding(30)
-                } else if let task = sync.runningTask {
-                    TimerView(task: task, isSaved: false, compact: true) {
-                        Task { await complete(task) }
-                    }
-                    .padding(14)
-                } else if let savedTask {
-                    TimerView(task: savedTask, isSaved: true, compact: true) {}
-                        .padding(14)
-                } else {
-                    idleView
-                }
-            }
+            content
+                .padding(.top, 12)
         }
+        // The header shares the title bar strip with the traffic lights, so the widget
+        // doesn't waste ~40pt of empty chrome above its content.
+        .ignoresSafeArea(.container, edges: .top)
         .frame(width: 320)
-        .background(.regularMaterial)
+        // Hug the content: without this, flexible children (the quote card's accent
+        // bar) stretch to whatever height the window offers.
+        .fixedSize(horizontal: false, vertical: true)
+        .background(WidgetPalette.panel)
+        // The header slides up into the title bar, but the window still sizes itself
+        // as content + title bar, leaving an empty strip of that height at the bottom.
+        // Give the title bar's height back.
+        .padding(.bottom, -titlebarInset)
+        // Measured once. The negative padding above changes the window's height, which
+        // changes the geometry this reads — re-measuring on every change fed the value
+        // back into itself and the window never stopped re-laying out (hang on Done).
+        .onGeometryChange(for: CGFloat.self, of: { $0.safeAreaInsets.top }) { inset in
+            guard titlebarInset == 0, inset > 0 else { return }
+            var transaction = Transaction()
+            transaction.disablesAnimations = true
+            withTransaction(transaction) { titlebarInset = inset }
+        }
         .task {
             await calendarManager.requestAccess()
             adoptDefaultCalendarIfNeeded()
@@ -52,17 +59,42 @@ struct ContentView: View {
         .onChange(of: sync.runningTask) { _, task in
             monitor.update(for: task)
         }
-        .sheet(isPresented: $showSettings) {
+        // Changing the threshold or switching reminders off mid-session must re-arm
+        // (or disarm) the prompt — otherwise the old countdown still fires.
+        .onChange(of: reminders.minutes) { _, _ in
+            monitor.update(for: sync.runningTask)
+        }
+        .onChange(of: reminders.isEnabled) { _, _ in
+            monitor.update(for: sync.runningTask)
+        }
+        // Persist however the sheet closes (OK, Esc, or the About link) — the edits
+        // are already live on screen, so they must not vanish on the next launch.
+        .sheet(isPresented: $showSettings, onDismiss: settings.save) {
             SettingsView(settings: settings)
         }
-        .alert("Could not save", isPresented: .constant(errorMessage != nil)) {
+        // iCloud change notifications can lag while the app sits in the background;
+        // re-read on activation so a task started/finished on the iPhone shows at once.
+        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
+            sync.refresh()
+        }
+        // Real bindings, not `.constant`: SwiftUI writes `false` back when an alert
+        // closes, and a constant that is still `true` re-presents it in a loop.
+        .alert("Could not save", isPresented: Binding(
+            get: { errorMessage != nil },
+            set: { if !$0 { errorMessage = nil } }
+        )) {
             Button("OK") { errorMessage = nil }
         } message: {
             Text(errorMessage ?? "")
         }
         .alert(
             "Still on it?",
-            isPresented: .constant(monitor.overdueTask != nil),
+            isPresented: Binding(
+                get: { monitor.overdueTask != nil },
+                // Both buttons clear `overdueTask` themselves; dismissing here could run
+                // before "Keep Going" and swallow the snooze.
+                set: { _ in }
+            ),
             presenting: monitor.overdueTask
         ) { task in
             Button("Keep Going") { monitor.keepGoing() }
@@ -78,43 +110,41 @@ struct ContentView: View {
     // MARK: Header
 
     private var header: some View {
-        HStack(spacing: 6) {
-            HStack(spacing: 3) {
-                Image(systemName: "clock.fill")
-                    .font(.system(size: 10))
-                    .foregroundStyle(.tint)
-                TimelineView(.everyMinute) { context in
-                    Text(context.date, style: .time)
-                        .font(.system(size: 11, weight: .medium))
-                        .monospacedDigit()
-                        .foregroundStyle(.secondary)
-                }
-            }
-            Text("·").foregroundStyle(.quaternary)
+        HStack(spacing: 8) {
             Text(settings.appName)
-                .font(.system(size: 13, weight: .semibold))
+                .font(.system(size: 14, weight: .semibold, design: .rounded))
                 .lineLimit(1)
+                .layoutPriority(1)
 
-            Spacer()
+            TimelineView(.everyMinute) { context in
+                Text(context.date, style: .time)
+                    .font(.system(size: 10, weight: .semibold))
+                    .monospacedDigit()
+                    .foregroundStyle(.secondary)
+                    .widgetChip()
+            }
+
+            Spacer(minLength: 0)
 
             calendarMenu
 
             Button { showSettings = true } label: {
                 Image(systemName: "gearshape")
-                    .font(.system(size: 12))
+                    .font(.system(size: 12, weight: .medium))
                     .foregroundStyle(.secondary)
             }
-            .buttonStyle(.plain)
+            .buttonStyle(HoverIconButtonStyle())
             .help("Settings")
         }
-        .padding(.horizontal, 12)
-        .padding(.vertical, 9)
-        .background(settings.headerColor)
+        // Leading inset clears the close and minimize buttons.
+        .padding(.leading, 62)
+        .padding(.trailing, 12)
+        .padding(.vertical, 11)
     }
 
     @ViewBuilder
     private var calendarMenu: some View {
-        if !calendarManager.calendars.isEmpty {
+        if let current = calendarManager.calendar(id: selectedCalendarID) {
             Menu {
                 ForEach(calendarManager.calendars, id: \.calendarIdentifier) { calendar in
                     Button {
@@ -128,33 +158,62 @@ struct ContentView: View {
                     }
                 }
             } label: {
-                HStack(spacing: 4) {
-                    if let current = calendarManager.calendar(id: selectedCalendarID) {
-                        Circle()
-                            .fill(Color(nsColor: current.color))
-                            .frame(width: 8, height: 8)
-                        Text(current.title)
-                            .font(.system(size: 11))
-                            .lineLimit(1)
-                    }
+                HStack(spacing: 5) {
+                    Circle()
+                        .fill(Color(nsColor: current.color))
+                        .frame(width: 7, height: 7)
+                    Text(current.title)
+                        .font(.system(size: 11))
+                        .lineLimit(1)
+                    Image(systemName: "chevron.down")
+                        .font(.system(size: 7, weight: .black))
+                        .foregroundStyle(.tertiary)
                 }
+                .widgetChip()
             }
-            .menuStyle(.borderlessButton)
-            .fixedSize()
+            // `.borderlessButton` throws away custom label decoration and draws its
+            // own leading chevron; the button style keeps the chip as authored.
+            .menuStyle(.button)
+            .buttonStyle(.plain)
+            .menuIndicator(.hidden)
+            // The chip is the affordance; the default focus ring draws a second,
+            // mismatched outline around it on a solid header.
+            .focusEffectDisabled()
+            .frame(maxWidth: 112, alignment: .trailing)
             .help("Calendar for finished tasks")
+        }
+    }
+
+    // MARK: Content
+
+    @ViewBuilder
+    private var content: some View {
+        if calendarManager.accessDenied {
+            accessDeniedView
+        } else if calendarManager.calendars.isEmpty {
+            ProgressView("Loading calendars…")
+                .controlSize(.small)
+                .padding(30)
+        } else if let task = sync.runningTask {
+            TimerView(task: task, isSaved: false, compact: true) {
+                Task { await complete(task) }
+            }
+            .padding(.horizontal, 14)
+            .padding(.bottom, 14)
+        } else if let savedTask {
+            TimerView(task: savedTask, isSaved: true, compact: true) {}
+                .padding(.horizontal, 14)
+                .padding(.bottom, 14)
+        } else {
+            idleView
         }
     }
 
     // MARK: Idle
 
     private var idleView: some View {
-        VStack(spacing: 8) {
-            Text(Brand.tagline)
-                .font(.system(size: 10, weight: .medium))
-                .foregroundStyle(.tertiary)
-                .frame(maxWidth: .infinity, alignment: .leading)
-
-            QuoteView(quote: quote, compact: true)
+        VStack(spacing: 12) {
+            quoteCard
 
             TaskInputView(
                 text: $taskText,
@@ -164,7 +223,32 @@ struct ContentView: View {
                 onReuseLast: { _ in start() }
             )
         }
+        .padding(.horizontal, 14)
+        .padding(.bottom, 14)
+    }
+
+    /// Tagline and quote share one quiet card so they read as background colour
+    /// rather than competing with the task field.
+    private var quoteCard: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Image(systemName: "quote.opening")
+                .font(.system(size: 18, weight: .bold))
+                .foregroundStyle(.tint)
+
+            QuoteView(quote: quote, compact: true)
+
+            Text(Brand.tagline)
+                .font(.system(size: 10, weight: .semibold))
+                .foregroundStyle(.tertiary)
+                .padding(.top, 2)
+        }
         .padding(14)
+        .fixedSize(horizontal: false, vertical: true)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(
+            WidgetPalette.card,
+            in: RoundedRectangle(cornerRadius: 10, style: .continuous)
+        )
     }
 
     // MARK: Access denied
@@ -193,7 +277,11 @@ struct ContentView: View {
     // MARK: Actions
 
     private func start() {
-        sync.start(taskText, calendarID: selectedCalendarID)
+        sync.start(
+            taskText,
+            calendarID: selectedCalendarID,
+            calendarTitle: calendarManager.calendar(id: selectedCalendarID)?.title
+        )
         taskText = ""
         quote = QuoteLibrary.random(excluding: quote)
     }
@@ -201,13 +289,17 @@ struct ContentView: View {
     /// Writes the event first, then clears the shared running state, so a calendar
     /// failure can never lose a session.
     private func complete(_ task: RunningTask) async {
+        // A double-click on Done (or the reminder's Save & Finish racing it) would
+        // otherwise write the same session to the calendar twice.
+        guard sync.runningTask == task else { return }
         let calendarID = task.calendarIdentifier.isEmpty ? selectedCalendarID : task.calendarIdentifier
         do {
             try calendarManager.createEvent(
                 title: task.text,
                 start: task.startTime,
                 end: .now,
-                calendarID: calendarID
+                calendarID: calendarID,
+                calendarTitle: task.calendarTitle
             )
         } catch {
             errorMessage = error.localizedDescription

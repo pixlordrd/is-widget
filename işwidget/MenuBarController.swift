@@ -11,6 +11,8 @@ import IDINCore
 final class MenuBarController: NSObject {
     /// Invoked when the person clicks the status item.
     var onToggleWindow: (() -> Void)?
+    /// Invoked by the "Show IDIN" menu item — always brings the widget forward.
+    var onShowWindow: (() -> Void)?
 
     private var statusItem: NSStatusItem?
     private var ticker: Task<Void, Never>?
@@ -64,7 +66,8 @@ final class MenuBarController: NSObject {
     }
 
     @objc private func showWindow() {
-        onToggleWindow?()
+        // Toggling here would *hide* a widget that is already on top.
+        onShowWindow?()
     }
 
     @objc private func quit() {
