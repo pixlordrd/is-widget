@@ -1,6 +1,49 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "— %@" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "— %@"
+          }
+        }
+      }
+    },
+    "·" : {
+
+    },
+    "“%@”" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "“%@”"
+          }
+        }
+      }
+    },
+    "%@ – %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ – %2$@"
+          }
+        }
+      }
+    },
+    "%@ – %@ · %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ – %2$@ · %3$@"
+          }
+        }
+      }
+    },
     "%@, %@" : {
       "localizations" : {
         "en" : {
@@ -57,12 +100,92 @@
         }
       }
     },
+    "Add note" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Not ekle"
+          }
+        }
+      }
+    },
+    "Add or edit details" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Detay ekle veya düzenle"
+          }
+        }
+      }
+    },
+    "Cancel" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Vazgeç"
+          }
+        }
+      }
+    },
+    "Clear search" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Aramayı temizle"
+          }
+        }
+      }
+    },
     "Click to reuse · Option-click to start" : {
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "Yeniden kullanmak için tıkla · Başlatmak için Option tuşuna basarak tıkla"
+          }
+        }
+      }
+    },
+    "Collapse" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Daralt"
+          }
+        }
+      }
+    },
+    "Day" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Gün"
+          }
+        }
+      }
+    },
+    "Delete note" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Notu sil"
+          }
+        }
+      }
+    },
+    "Details" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Detaylar"
           }
         }
       }
@@ -83,6 +206,58 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "Bitir — “%@” işini takvime kaydet"
+          }
+        }
+      }
+    },
+    "Edit" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Düzenle"
+          }
+        }
+      }
+    },
+    "Edit note" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Notu düzenle"
+          }
+        }
+      }
+    },
+    "Edit the day’s note" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Günün notunu düzenle"
+          }
+        }
+      }
+    },
+    "End time" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Bitiş saati"
+          }
+        }
+      }
+    },
+    "Expand" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Genişlet"
           }
         }
       }
@@ -127,6 +302,16 @@
         }
       }
     },
+    "Journal" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Günlük İşlerim"
+          }
+        }
+      }
+    },
     "Keep Going" : {
       "localizations" : {
         "tr" : {
@@ -167,12 +352,92 @@
         }
       }
     },
+    "Next month" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Sonraki ay"
+          }
+        }
+      }
+    },
+    "No matches." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Sonuç bulunamadı."
+          }
+        }
+      }
+    },
+    "No notes on this day." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Bu gün not yok."
+          }
+        }
+      }
+    },
+    "No sessions on this day." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Bu gün kayıtlı iş yok."
+          }
+        }
+      }
+    },
     "Not what you planned. What you did." : {
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "Planladığın değil, yaptığın."
+          }
+        }
+      }
+    },
+    "Note" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Not"
+          }
+        }
+      }
+    },
+    "Notes" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Notlar"
+          }
+        }
+      }
+    },
+    "Previous month" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Önceki ay"
+          }
+        }
+      }
+    },
+    "Save" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Kaydet"
           }
         }
       }
@@ -207,6 +472,46 @@
         }
       }
     },
+    "Search sessions and notes" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "İşlerde ve notlarda ara"
+          }
+        }
+      }
+    },
+    "Sessions" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "İşler"
+          }
+        }
+      }
+    },
+    "Set a time" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Saat belirt"
+          }
+        }
+      }
+    },
+    "Set an end time" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Bitiş saati belirt"
+          }
+        }
+      }
+    },
     "Share %@ with a friend" : {
       "localizations" : {
         "tr" : {
@@ -223,6 +528,16 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "Başlat"
+          }
+        }
+      }
+    },
+    "Start time" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Başlangıç saati"
           }
         }
       }
@@ -257,6 +572,26 @@
         }
       }
     },
+    "Title" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Başlık"
+          }
+        }
+      }
+    },
+    "Today" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Bugün"
+          }
+        }
+      }
+    },
     "Version %@ (%@)" : {
       "localizations" : {
         "en" : {
@@ -283,6 +618,16 @@
         }
       }
     },
+    "What is this note about?" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Bu not ne hakkında?"
+          }
+        }
+      }
+    },
     "You've passed %@ on “%@”. Keep going, or save it to your calendar now?" : {
       "localizations" : {
         "en" : {
@@ -295,26 +640,6 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "“%2$@” işinde %1$@ geçtin. Devam mı, yoksa şimdi takvime kaydetmek mi?"
-          }
-        }
-      }
-    },
-    "— %@" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "— %@"
-          }
-        }
-      }
-    },
-    "“%@”" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "“%@”"
           }
         }
       }

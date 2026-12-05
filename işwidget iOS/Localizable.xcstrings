@@ -91,6 +91,16 @@
         }
       }
     },
+    "Journal" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Günlük İşlerim"
+          }
+        }
+      }
+    },
     "Keep Going" : {
       "localizations" : {
         "tr" : {

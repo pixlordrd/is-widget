@@ -47,7 +47,8 @@ public final class CalendarManager {
         return store.defaultCalendarForNewEvents
     }
 
-    /// Writes a finished task into the calendar it was started with.
+    /// Writes a finished task into the calendar it was started with, and into IDIN's
+    /// own journal.
     public func createEvent(
         title: String,
         start: Date,
@@ -55,7 +56,18 @@ public final class CalendarManager {
         calendarID: String,
         calendarTitle: String? = nil
     ) throws {
-        guard let calendar = calendar(id: calendarID, title: calendarTitle) else {
+        let calendar = calendar(id: calendarID, title: calendarTitle)
+
+        // The journal is written first so IDIN keeps the session even if the external
+        // calendar refuses it. A retry after a failure updates the same entry.
+        TaskJournal.shared.record(
+            title: title,
+            start: start,
+            end: end,
+            calendarTitle: calendar?.title ?? calendarTitle
+        )
+
+        guard let calendar else {
             throw CalendarError.noWritableCalendar
         }
 

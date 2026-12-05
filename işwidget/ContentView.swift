@@ -19,6 +19,8 @@ struct ContentView: View {
     @State private var titlebarInset: CGFloat = 0
     @AppStorage("selectedCalendarID") private var selectedCalendarID = ""
 
+    @Environment(\.openWindow) private var openWindow
+
     private let sync = SyncManager.shared
     private let reminders = ReminderPreferences.shared
 
@@ -127,6 +129,14 @@ struct ContentView: View {
             Spacer(minLength: 0)
 
             calendarMenu
+
+            Button { openWindow(id: IDINMacApp.journalWindowID) } label: {
+                Image(systemName: "calendar")
+                    .font(.system(size: 12, weight: .medium))
+                    .foregroundStyle(.secondary)
+            }
+            .buttonStyle(HoverIconButtonStyle())
+            .help("Journal")
 
             Button { showSettings = true } label: {
                 Image(systemName: "gearshape")

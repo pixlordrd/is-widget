@@ -45,8 +45,11 @@ final class ReminderResponder: NSObject, UNUserNotificationCenterDelegate {
             let manager = CalendarManager()
             await manager.requestAccess()
             let fallback = UserDefaults.standard.string(forKey: "selectedCalendarID") ?? ""
-            try? TaskFinisher.finishRunningTask(using: manager, fallbackCalendarID: fallback)
+            // On failure the session is kept (the calendar write comes first), so leave
+            // the Live Activity up as well — it is the only visible trace of it.
+            guard (try? TaskFinisher.finishRunningTask(using: manager, fallbackCalendarID: fallback)) != nil else { return }
             ReminderNotifications.cancel()
+            await LiveActivityController.end()
 
         default:
             // Tapping the banner just opens the app; ContentView raises the prompt.

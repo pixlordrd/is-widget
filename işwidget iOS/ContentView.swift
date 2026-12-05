@@ -8,6 +8,7 @@ struct ContentView: View {
     /// Kept briefly after Done so the "Saved to calendar!" confirmation can be shown.
     @State private var savedTask: RunningTask?
     @State private var showSettings = false
+    @State private var showJournal = false
     @State private var errorMessage: String?
     @State private var monitor = LongRunMonitor()
     /// Chosen once per launch, then re-rolled whenever a new session starts.
@@ -42,6 +43,12 @@ struct ContentView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .principal) { BrandMark() }
+                ToolbarItem(placement: .topBarLeading) {
+                    Button { showJournal = true } label: {
+                        Image(systemName: "calendar")
+                    }
+                    .accessibilityLabel("Journal")
+                }
                 ToolbarItem(placement: .primaryAction) {
                     Button { showSettings = true } label: {
                         Image(systemName: "gearshape")
@@ -53,21 +60,46 @@ struct ContentView: View {
         .task {
             await calendarManager.requestAccess()
             adoptDefaultCalendarIfNeeded()
+            // Reminders are on by default, but permission was only ever requested from
+            // the Settings toggle — so on a fresh install the background notification
+            // silently never fired. Ask up front (a no-op once answered).
+            if reminders.isEnabled {
+                await ReminderNotifications.requestAuthorization()
+            }
             await refreshReminder(for: sync.runningTask)
         }
         .onChange(of: sync.runningTask) { _, task in
             Task { await refreshReminder(for: task) }
+        }
+        // Changing the threshold or switching reminders off mid-session must re-arm
+        // (or disarm) both the in-app prompt and the pending notification.
+        .onChange(of: reminders.minutes) { _, _ in
+            Task { await refreshReminder(for: sync.runningTask) }
+        }
+        .onChange(of: reminders.isEnabled) { _, _ in
+            Task { await refreshReminder(for: sync.runningTask) }
         }
         .onChange(of: scenePhase) { _, phase in
             // A session started on the Mac can't raise a Live Activity while this app
             // is in the background — ActivityKit only allows that from the foreground.
             // Catch up as soon as we're back on screen.
             guard phase == .active else { return }
-            sync.loadTask()
+            sync.refresh()
             Task { await refreshReminder(for: sync.runningTask) }
         }
         .sheet(isPresented: $showSettings) {
             SettingsView(calendarManager: calendarManager, selectedCalendarID: $selectedCalendarID)
+        }
+        .sheet(isPresented: $showJournal) {
+            NavigationStack {
+                JournalView()
+                    .toolbar {
+                        ToolbarItem(placement: .confirmationAction) {
+                            Button("Done") { showJournal = false }
+                        }
+                    }
+            }
+            .idinTheme(theme)
         }
         .alert("Could not save", isPresented: .constant(errorMessage != nil)) {
             Button("OK") { errorMessage = nil }
@@ -168,7 +200,11 @@ struct ContentView: View {
     // MARK: Actions
 
     private func start() {
-        sync.start(taskText, calendarID: selectedCalendarID)
+        sync.start(
+            taskText,
+            calendarID: selectedCalendarID,
+            calendarTitle: calendarManager.calendar(id: selectedCalendarID)?.title
+        )
         taskText = ""
         quote = QuoteLibrary.random(excluding: quote)
     }
@@ -176,13 +212,17 @@ struct ContentView: View {
     /// Writes the event first, then clears the shared running state, so a calendar
     /// failure can never lose a session.
     private func complete(_ task: RunningTask) async {
+        // A double tap on Done (or the reminder's Save & Finish racing it) would
+        // otherwise write the same session to the calendar twice.
+        guard sync.runningTask == task else { return }
         let calendarID = task.calendarIdentifier.isEmpty ? selectedCalendarID : task.calendarIdentifier
         do {
             try calendarManager.createEvent(
                 title: task.text,
                 start: task.startTime,
                 end: .now,
-                calendarID: calendarID
+                calendarID: calendarID,
+                calendarTitle: task.calendarTitle
             )
         } catch {
             errorMessage = error.localizedDescription

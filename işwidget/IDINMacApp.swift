@@ -4,6 +4,7 @@ import IDINCore
 @main
 struct IDINMacApp: App {
     static let aboutWindowID = "idin-about"
+    static let journalWindowID = "idin-journal"
 
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
     @State private var settings = AppSettings()
@@ -26,6 +27,13 @@ struct IDINMacApp: App {
                 }
             }
         }
+
+        Window("Journal", id: Self.journalWindowID) {
+            JournalView()
+                .frame(minWidth: 340, minHeight: 480)
+                .idinTheme(settings.theme)
+        }
+        .defaultSize(width: 360, height: 560)
 
         Window("About \(Brand.name)", id: Self.aboutWindowID) {
             AboutView()

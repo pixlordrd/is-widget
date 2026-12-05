@@ -13,3 +13,4 @@ DerivedData/
 # SwiftPM (local packages)
 .build/
 .swiftpm/
+work/
