@@ -5,5 +5,6 @@ import WidgetKit
 struct IDINLiveActivityBundle: WidgetBundle {
     var body: some Widget {
         IDINLiveActivity()
+        IDINHomeWidget()
     }
 }

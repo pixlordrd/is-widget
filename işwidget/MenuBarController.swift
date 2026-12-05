@@ -6,7 +6,8 @@ import IDINCore
 ///
 /// The status item is always there, so the widget window can be parked away and
 /// brought back without a Dock round-trip. While a session runs it also shows the
-/// elapsed time, which is the one thing worth glancing at with the window hidden.
+/// task name scrolling past, then the elapsed time — what you are on and for how
+/// long, with the window hidden.
 @MainActor
 final class MenuBarController: NSObject {
     /// Invoked when the person clicks the status item.
@@ -76,38 +77,78 @@ final class MenuBarController: NSObject {
 
     // MARK: Contents
 
+    /// How many characters of the task name are visible at once.
+    private static let window = 12
+    /// The ticker's period; one marquee step.
+    private static let step: Duration = .milliseconds(250)
+    /// Ticks the name stands still at either end of its scroll, and when it fits.
+    private static let holdTicks = 6
+    /// Ticks the elapsed time stays up before the name comes round again.
+    private static let timeTicks = 24
+
+    /// Position in the name → time cycle, restarted for every new task.
+    private var tick = 0
+    private var shownTask: RunningTask?
+
     private func refresh() {
-        guard let button = statusItem?.button else { return }
+        guard let statusItem, let button = statusItem.button else { return }
 
         if let task = SyncManager.shared.runningTask {
+            if task != shownTask {
+                shownTask = task
+                tick = 0
+            }
             button.image = NSImage(systemSymbolName: "record.circle", accessibilityDescription: Brand.name)
-            button.title = " \(Self.compactElapsed(since: task.startTime))"
+            // Monospaced and fixed-width, so neither the scrolling name nor the
+            // ticking seconds make the rest of the menu bar jump about.
+            button.font = .monospacedSystemFont(ofSize: 12, weight: .regular)
+            statusItem.length = 26 + CGFloat(Self.window) * 7.5
+            button.title = " " + Self.display(for: task, tick: tick)
             button.toolTip = task.text
             startTicking()
         } else {
+            shownTask = nil
+            tick = 0
             button.image = NSImage(systemSymbolName: "clock", accessibilityDescription: Brand.name)
+            button.font = .menuBarFont(ofSize: 0)
+            statusItem.length = NSStatusItem.variableLength
             button.title = ""
             button.toolTip = Brand.name
             stopTicking()
         }
     }
 
-    /// Short enough for the menu bar: "4dk", "1sa 12dk".
-    private static func compactElapsed(since start: Date) -> String {
-        let seconds = max(0, Date().timeIntervalSince(start))
-        return Duration.seconds(seconds)
-            .formatted(.units(allowed: [.hours, .minutes], width: .narrow, maximumUnitCount: 2))
+    /// The task name scrolling past, then the elapsed time, over and over.
+    private static func display(for task: RunningTask, tick: Int) -> String {
+        let name = Array(task.text)
+        let overflow = max(0, name.count - window)
+        let nameTicks = holdTicks + overflow + (overflow > 0 ? holdTicks : 0)
+        let position = tick % (nameTicks + timeTicks)
+
+        guard position < nameTicks else {
+            return elapsed(since: task.startTime)
+        }
+
+        let offset = min(max(0, position - holdTicks), overflow)
+        return String(name[offset..<min(offset + window, name.count)])
     }
 
-    /// Half-minute cadence: the menu bar only shows minutes, so a per-second timer
-    /// would burn wakeups for nothing.
+    /// "4:07", "1:12:30".
+    private static func elapsed(since start: Date) -> String {
+        let seconds = max(0, Date().timeIntervalSince(start))
+        let pattern: Duration.TimeFormatStyle.Pattern = seconds >= 3600 ? .hourMinuteSecond : .minuteSecond
+        return Duration.seconds(seconds.rounded(.down)).formatted(.time(pattern: pattern))
+    }
+
+    /// Only runs while a task does: the marquee needs a quick, steady beat.
     private func startTicking() {
         guard ticker == nil else { return }
         ticker = Task { [weak self] in
             while !Task.isCancelled {
-                try? await Task.sleep(for: .seconds(30))
-                guard !Task.isCancelled else { return }
-                self?.refresh()
+                try? await Task.sleep(for: Self.step)
+                guard !Task.isCancelled, let self else { return }
+                self.tick += 1
+                self.refresh()
             }
         }
     }
